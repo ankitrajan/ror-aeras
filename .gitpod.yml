@@ -13,19 +13,19 @@ tasks:
     init: |
       gem install bundler rails pg -N
 
-      # If no Rails app yet, create one in the repo root using Postgres
+      # If no Rails app yet, create one at repo root using Postgres
       if [ ! -f Gemfile ]; then
         rails new . -d postgresql
       fi
 
       bundle install || true
 
-      # Allow Gitpod hosts
+      # Allow Gitpod hostnames
       if ! grep -q 'gitpod\.io' config/environments/development.rb; then
         printf "\nconfig.hosts << /.*\\.gitpod\\.io$/\n" >> config/environments/development.rb
       fi
 
-      # Configure database.yml for the preconfigured Postgres
+      # Point database.yml to the Postgres bundled in this image (runs as 'gitpod')
       ruby - <<'RUBY'
         path = 'config/database.yml'
         y = File.read(path)
@@ -36,13 +36,14 @@ tasks:
         File.write(path, y)
       RUBY
 
-      # Create dev/test DBs (Postgres in this image runs under 'gitpod' already)
+      # Create dev/test DBs (no sudo needed in this image)
       createdb ror_aeras_development 2>/dev/null || true
       createdb ror_aeras_test 2>/dev/null || true
 
+      # Prepare DB
       bin/rails db:prepare || bin/rails db:create
 
-      # Minimal homepage
+      # Minimal homepage (Pages#home) and set as root
       if ! grep -q 'root "pages#home"' config/routes.rb 2>/dev/null; then
         bin/rails generate controller Pages home
         sed -i '1a root "pages#home"' config/routes.rb
