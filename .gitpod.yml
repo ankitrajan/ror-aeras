@@ -11,7 +11,6 @@ ports:
 tasks:
   - name: Bootstrap Rails + Postgres and run
     init: |
-      # Ruby/Rails deps
       gem install bundler rails pg -N
 
       # If no Rails app yet, create one in the repo root using Postgres
@@ -19,37 +18,33 @@ tasks:
         rails new . -d postgresql
       fi
 
-      # Install gems
       bundle install || true
 
-      # Ensure Gitpod can access via its hostname
+      # Allow Gitpod hosts
       if ! grep -q 'gitpod\.io' config/environments/development.rb; then
         printf "\nconfig.hosts << /.*\\.gitpod\\.io$/\n" >> config/environments/development.rb
       fi
 
-      # Configure database.yml for Gitpod's Postgres user
+      # Configure database.yml for the preconfigured Postgres
       ruby - <<'RUBY'
         path = 'config/database.yml'
         y = File.read(path)
         y = y.gsub(/^(\s*)username:.*$/, "\\1username: gitpod")
         y = y.gsub(/^(\s*)password:.*$/, "\\1# password:")
-        y = y.gsub(/^(\s*)host:.*$/, "\\1host: localhost")
+        y = y.gsub(/^(\s*)host:.*$/, "\\1host: 127.0.0.1")
         y = y.gsub(/^(\s*)port:.*$/, "\\1port: 5432")
         File.write(path, y)
       RUBY
 
-      # Ensure Postgres role & dev/test DBs exist
-      sudo -u postgres psql -c "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='gitpod') THEN CREATE ROLE gitpod LOGIN CREATEDB; END IF; END $$;"
-      sudo -u postgres createdb -O gitpod ror_aeras_development 2>/dev/null || true
-      sudo -u postgres createdb -O gitpod ror_aeras_test 2>/dev/null || true
+      # Create dev/test DBs (Postgres in this image runs under 'gitpod' already)
+      createdb ror_aeras_development 2>/dev/null || true
+      createdb ror_aeras_test 2>/dev/null || true
 
-      # Prepare DB (create/migrate)
       bin/rails db:prepare || bin/rails db:create
 
-      # Generate a minimal homepage if missing
+      # Minimal homepage
       if ! grep -q 'root "pages#home"' config/routes.rb 2>/dev/null; then
         bin/rails generate controller Pages home
-        # set root route
         sed -i '1a root "pages#home"' config/routes.rb
       fi
     command: |
