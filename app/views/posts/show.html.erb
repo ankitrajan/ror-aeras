@@ -1,0 +1,16 @@
+<div class="card">
+  <h1 style="margin-top:0;"><%= @post.title %></h1>
+
+  <p><%= simple_format(@post.body) %></p>
+  <p><strong>Published:</strong> <%= @post.published? ? "Yes" : "No" %></p>
+
+  <div class="form-actions">
+    <%= link_to "Edit", edit_post_path(@post), class: "btn" %>
+    <%= link_to "Delete", @post, class: "btn btn-danger",
+          data: { turbo_method: :delete, turbo_confirm: "Delete this post?" } %>
+  </div>
+
+  <p style="margin-top:10px;">
+    <%= link_to "← Back to Home", root_path, class: "btn btn-link" %>
+  </p>
+</div>

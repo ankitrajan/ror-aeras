@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>RorAeras</title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "theme",        "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+  </head>
+
+  <body>
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="brand"><%= link_to "RorAeras", root_path %></div>
+        <nav class="nav-actions">
+          <%= link_to "New Post", new_post_path, class: "btn btn-primary" %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <% if notice %><div class="flash"><%= notice %></div><% end %>
+      <% if alert %><div class="flash"><%= alert %></div><% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

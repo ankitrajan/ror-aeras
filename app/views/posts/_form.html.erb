@@ -1,0 +1,21 @@
+<%= form_with(model: post) do |f| %>
+  <% if post.errors.any? %>
+    <div class="flash" style="border-color:#f59e0b;">
+      <strong><%= pluralize(post.errors.count, "error") %></strong> prevented saving:
+      <ul><% post.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <%= f.label :title %>
+  <%= f.text_field :title %>
+
+  <%= f.label :body %>
+  <%= f.text_area :body %>
+
+  <label><%= f.check_box :published %> Published</label>
+
+  <div class="form-actions">
+    <%= f.submit "Save", class: "btn btn-primary" %>
+    <%= link_to "Cancel", root_path, class: "btn btn-link" %>
+  </div>
+<% end %>
